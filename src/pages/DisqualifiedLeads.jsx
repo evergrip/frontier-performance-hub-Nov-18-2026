@@ -49,10 +49,10 @@ export default function DisqualifiedLeads() {
            (l.disqualification_reason || '').toLowerCase().includes(q);
   });
 
-  const getClientName = (clientId) => {
+  function getClientName(clientId) {
     const client = clients.find(c => c.id === clientId);
     return client?.company_name || client?.contact_name || 'Unknown Client';
-  };
+  }
 
   const allDisqualifiedCount = leads.filter(l => l.status === 'disqualified').length;
 
