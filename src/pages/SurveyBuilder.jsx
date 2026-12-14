@@ -4,13 +4,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, ArrowLeft, Save, Upload, Layers, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, ArrowLeft, Save, Upload, Layers, ChevronDown, ChevronRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import QuestionEditor from "../components/surveys/QuestionEditor";
 import ImportQuestionsDialog from "../components/surveys/ImportQuestionsDialog";
 import SectionBlock from "../components/surveys/SectionBlock";
 import UnassignedSection from "../components/surveys/UnassignedSection";
+import AISurveyRevisionDialog from "@/components/surveys/AISurveyRevisionDialog";
 
 const QUESTION_TYPES = [
   { value: "text", label: "Short Text" },
@@ -56,11 +57,14 @@ export default function SurveyBuilder() {
   const [followupRules, setFollowupRules] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showRevision, setShowRevision] = useState(false);
+  const [surveyContent, setSurveyContent] = useState({});
 
   useEffect(() => {
     if (survey?.questions) setQuestions(survey.questions);
     if (survey?.headings) setHeadings(survey.headings);
     if (survey?.section_followup_rules) setFollowupRules(survey.section_followup_rules);
+    if (survey) setSurveyContent({ title: survey.title || '', description: survey.description || '', welcome_page_content: survey.welcome_page_content || '', welcome_page_button_text: survey.welcome_page_button_text || '', thank_you_page_content: survey.thank_you_page_content || '', success_message: survey.success_message || '' });
   }, [survey]);
 
   const saveMutation = useMutation({
@@ -141,7 +145,8 @@ export default function SurveyBuilder() {
   };
 
   const handleSave = () => {
-    saveMutation.mutate({ questions, headings, section_followup_rules: followupRules });
+    const changedContent = Object.fromEntries(Object.entries(surveyContent).filter(([key, value]) => value !== (survey[key] || '')));
+    saveMutation.mutate({ questions, headings, section_followup_rules: followupRules, ...changedContent });
   };
 
   // Unassigned questions (no section)
@@ -167,13 +172,14 @@ export default function SurveyBuilder() {
             <Button variant="ghost" size="icon"><ArrowLeft className="w-5 h-5" /></Button>
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-slate-800">{survey.title}</h1>
+            <h1 className="text-xl font-bold text-slate-800">{surveyContent.title || survey.title}</h1>
             <p className="text-sm text-slate-500">
               {headings.length} {headings.length === 1 ? 'section' : 'sections'} · {questions.length} questions
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setShowRevision(true)}><Sparkles className="w-4 h-4 mr-2" /> AI Revise</Button>
           <Button variant="outline" onClick={() => setShowImport(true)}>
             <Upload className="w-4 h-4 mr-2" /> Import
           </Button>
@@ -265,6 +271,17 @@ export default function SurveyBuilder() {
         </Card>
       )}
 
+      {showRevision && <AISurveyRevisionDialog
+        draft={{ ...surveyContent, survey_type: survey.survey_type, headings, questions, section_followup_rules: followupRules, alert_include_question_ids: survey.alert_include_question_ids || [] }}
+        onClose={() => setShowRevision(false)}
+        onApply={(revised) => {
+          setQuestions(revised.questions);
+          setHeadings(revised.headings);
+          setSurveyContent({ title: revised.title, description: revised.description, welcome_page_content: revised.welcome_page_content,
+            welcome_page_button_text: revised.welcome_page_button_text, thank_you_page_content: revised.thank_you_page_content, success_message: revised.success_message });
+          setHasChanges(true);
+        }}
+      />}
       <ImportQuestionsDialog
         open={showImport}
         onOpenChange={setShowImport}
