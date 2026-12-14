@@ -5,6 +5,25 @@ const root = new URL('../../../', import.meta.url);
 const load = async path => import(`data:text/javascript;base64,${Buffer.from(await readFile(new URL(path, root), 'utf8')).toString('base64')}`);
 const math = await load('base44/shared/verificationMath.ts');
 const scoring = await load('base44/shared/surveyScoring.ts');
+const browserScoring = await load('src/components/utils/surveyScoring.js');
+
+test('answer-triggered follow-ups agree in the survey and on submission', () => {
+  const source = { id: 'referrals', type: 'radio', category_id: 'h', option_scores: { Yes: 1, No: 0 } };
+  const referral = { id: 'intro', required: true, is_followup: true, logic_rules: [
+    { condition_question_id: source.id, logic_type: 'show', operator: 'equals', value: 'Yes' },
+  ] };
+  const survey = { questions: [source, referral], section_followup_rules: [{ heading_id: 'h', threshold_score: 2, followup_question_ids: [] }] };
+  for (const runtime of [scoring, browserScoring]) {
+    assert.equal(runtime.questionVisible(survey, referral, { referrals: 'Yes' }), true);
+    assert.equal(runtime.questionVisible(survey, referral, { referrals: 'No' }), false);
+    assert.equal(runtime.questionVisible(survey, referral, {}), false);
+    assert.equal(runtime.questionVisible(survey, { ...referral, logic_rules: [] }, { referrals: 'Yes' }), false);
+    const scored = { ...survey, section_followup_rules: [{ heading_id: 'h', threshold_score: 2, followup_question_ids: [referral.id] }] };
+    assert.equal(runtime.questionVisible(scored, referral, { referrals: 'Yes' }), false);
+    scored.section_followup_rules[0].threshold_score = 1;
+    assert.equal(runtime.questionVisible(scored, referral, { referrals: 'Yes' }), true);
+  }
+});
 const financials = await load('src/lib/projectFinancials.js');
 const fiscal = await load('src/components/utils/fiscalYear.jsx');
 let periodSource = await readFile(new URL('src/components/utils/projectPeriod.js', root), 'utf8');
