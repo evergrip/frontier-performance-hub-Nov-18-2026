@@ -27,12 +27,15 @@ export function scoreQuestion(q, answer) {
 export function questionVisible(survey, q, responses, knownBase) {
   if (!evaluateVisibility(q, responses)) return false;
   if (!q.is_followup) return true;
+  const scoreRules = (survey.section_followup_rules || []).filter(r => (r.followup_question_ids || []).includes(q.id));
+  // Without a score rule, an explicit Show if rule can reveal a follow-up.
+  if (!scoreRules.length) return (q.logic_rules || []).some(r => r.logic_type === 'show');
   const base = knownBase || {};
   if (!knownBase) for (const b of survey.questions || []) {
     if (b.is_followup || !evaluateVisibility(b, responses)) continue;
     base[b.category_id] = (base[b.category_id] || 0) + scoreQuestion(b, responses[b.id]).questionScore * (b.weight ?? 1);
   }
-  return (survey.section_followup_rules || []).some(r => (r.followup_question_ids || []).includes(q.id) && (base[r.heading_id] || 0) >= r.threshold_score);
+  return scoreRules.some(r => (base[r.heading_id] || 0) >= r.threshold_score);
 }
 export function calculateScores(survey, responses) {
   let totalScore = 0, maxPossibleScore = 0;

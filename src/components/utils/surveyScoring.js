@@ -28,22 +28,25 @@ export function scoreQuestion(q, answer) {
 export function questionVisible(survey, q, responses, knownBase) {
   if (!evaluateVisibility(q, responses)) return false;
   if (!q.is_followup) return true;
-  const base = knownBase || {};
-  if (!knownBase) for (const b of survey.questions || []) {
-    if (b.is_followup || !evaluateVisibility(b, responses)) continue;
-    base[b.category_id] = (base[b.category_id] || 0) + scoreQuestion(b, responses[b.id]).questionScore * (b.weight ?? 1);
-  }
-  return (survey.section_followup_rules || []).some(r => (r.followup_question_ids || []).includes(q.id) && (base[r.heading_id] || 0) >= r.threshold_score);
+  const scoreRules = (survey.section_followup_rules || []).filter(r => (r.followup_question_ids || []).includes(q.id));
+  // Without a score rule, an explicit Show if rule can reveal a follow-up.
+  if (!scoreRules.length) return (q.logic_rules || []).some(r => r.logic_type === 'show');
+  const base = knownBase || baseSectionScores(survey, responses);
+  return scoreRules.some(r => (base[r.heading_id] || 0) >= r.threshold_score);
 }
-export function calculateScores(survey, responses) {
-  let totalScore = 0, maxPossibleScore = 0;
-  const categoryScores = Object.fromEntries((survey.headings || []).map(h => [h.id, { title: h.title, score: 0, max: 0, pct: 0 }]));
+export function baseSectionScores(survey, responses) {
   const base = {};
-  for (const q of survey.questions || []) {
+  for (const q of survey?.questions || []) {
     if (q.is_followup || !evaluateVisibility(q, responses)) continue;
     const scored = scoreQuestion(q, responses[q.id]);
     base[q.category_id] = (base[q.category_id] || 0) + scored.questionScore * (q.weight ?? 1);
   }
+  return base;
+}
+export function calculateScores(survey, responses) {
+  let totalScore = 0, maxPossibleScore = 0;
+  const categoryScores = Object.fromEntries((survey.headings || []).map(h => [h.id, { title: h.title, score: 0, max: 0, pct: 0 }]));
+  const base = baseSectionScores(survey, responses);
   for (const q of survey.questions || []) {
     if (!questionVisible(survey, q, responses, base)) continue;
     const { questionScore, questionMax } = scoreQuestion(q, responses[q.id]), weight = q.weight ?? 1;

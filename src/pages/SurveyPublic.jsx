@@ -18,6 +18,7 @@ import SurveyProgressBanner from "../components/surveys/SurveyProgressBanner";
 import SurveySectionTabs from "../components/surveys/SurveySectionTabs";
 import FeasibilityScoreSummary from "../components/surveys/FeasibilityScoreSummary";
 import { toast } from "sonner";
+import { baseSectionScores, questionVisible } from "@/components/utils/surveyScoring";
 
 export default function SurveyPublic() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -172,7 +173,7 @@ export default function SurveyPublic() {
 
   // Load saved progress on mount
   useEffect(() => {
-    if (!token || progressLoaded) return;
+    if (isPreview || !token || progressLoaded) return;
     const loadProgress = async () => {
       try {
         const res = await base44.functions.invoke('publicSurvey', {
@@ -232,6 +233,7 @@ export default function SurveyPublic() {
   }, [survey, activeSection]);
 
   const saveProgress = async (silent = false) => {
+    if (isPreview) return;
     if (Object.keys(answers).length === 0 && !silent) {
       toast.info('No answers to save yet.');
       return;
@@ -269,70 +271,10 @@ export default function SurveyPublic() {
     });
   };
 
-  // Forward-declare sectionScores — computed after evaluateLogic is defined
-  let sectionScores = {};
+  const baseScores = baseSectionScores(survey, answers);
+  const evaluateLogic = (question) => questionVisible(survey, question, answers, baseScores);
 
-  // Check if a follow-up question should be visible based on section score rules
-  const isFollowupVisible = (question) => {
-    if (!question.is_followup) return true; // not a followup, normal visibility
-    const rules = survey.section_followup_rules || [];
-    for (const rule of rules) {
-      if ((rule.followup_question_ids || []).includes(question.id)) {
-        const sectionScore = sectionScores[rule.heading_id]?.score || 0;
-        if (sectionScore >= rule.threshold_score) return true;
-      }
-    }
-    return false; // followup question but no rule matched
-  };
-
-  // Skip/show logic evaluation
-  const evaluateLogic = (question) => {
-    // First check section-based follow-up rules
-    if (!isFollowupVisible(question)) return false;
-
-    const rules = question.logic_rules;
-    if (!rules || rules.length === 0) return true; // no rules = always show
-
-    return rules.every(rule => {
-      const condAnswer = answers[rule.condition_question_id];
-      let conditionMet = false;
-
-      switch (rule.operator) {
-        case "equals":
-          conditionMet = String(condAnswer) === String(rule.value);
-          break;
-        case "not_equals":
-          conditionMet = String(condAnswer) !== String(rule.value);
-          break;
-        case "contains":
-          if (Array.isArray(condAnswer)) conditionMet = condAnswer.includes(rule.value);
-          else conditionMet = String(condAnswer || "").includes(rule.value);
-          break;
-        case "not_contains":
-          if (Array.isArray(condAnswer)) conditionMet = !condAnswer.includes(rule.value);
-          else conditionMet = !String(condAnswer || "").includes(rule.value);
-          break;
-        case "greater_than":
-          conditionMet = Number(condAnswer) > Number(rule.value);
-          break;
-        case "less_than":
-          conditionMet = Number(condAnswer) < Number(rule.value);
-          break;
-        case "is_answered":
-          conditionMet = condAnswer !== undefined && condAnswer !== null && condAnswer !== "" && (!Array.isArray(condAnswer) || condAnswer.length > 0);
-          break;
-        case "is_not_answered":
-          conditionMet = condAnswer === undefined || condAnswer === null || condAnswer === "" || (Array.isArray(condAnswer) && condAnswer.length === 0);
-          break;
-        default:
-          conditionMet = true;
-      }
-
-      return rule.logic_type === "show" ? conditionMet : !conditionMet;
-    });
-  };
-
-  // Calculate real-time section scores (must be after evaluateLogic)
+  // Calculate real-time section scores for the visible questions.
   const calculateSectionScores = () => {
     if (!survey) return {};
     const questions = survey.questions || [];
@@ -379,7 +321,7 @@ export default function SurveyPublic() {
     return scores;
   };
 
-  sectionScores = calculateSectionScores();
+  const sectionScores = calculateSectionScores();
 
   if (isLoading) {
     return (
@@ -439,6 +381,7 @@ export default function SurveyPublic() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isPreview || submitting) return;
 
     const errors = validateRequiredQuestions();
     setValidationErrors(errors);
@@ -642,8 +585,12 @@ export default function SurveyPublic() {
           </div>
         </div>
 
-        {/* Save progress banner */}
-        <div className="mb-6">
+        {/* Preview is for trying the form, not collecting responses. */}
+        {isPreview ? (
+          <p className="mb-6 rounded-lg border border-dashed p-3 text-center text-sm font-medium">
+            Preview only. Answers are not saved or submitted.
+          </p>
+        ) : <div className="mb-6">
           <SurveyProgressBanner
             saving={saving}
             lastSaved={lastSaved}
@@ -653,7 +600,7 @@ export default function SurveyPublic() {
             buttonTextColor={buttonTextColor}
             btnRadius={btnRadius}
           />
-        </div>
+        </div>}
 
         {/* Feasibility score summary */}
         {isFeasibilityType && useTabs && (
@@ -821,12 +768,6 @@ export default function SurveyPublic() {
 
           {/* Non-tab mode: single submit button */}
           {!useTabs && (
-            <>
-              {isPreview && (
-                <div className="p-3 rounded-lg text-center text-sm font-medium" style={{ backgroundColor: `${accentColor}15`, color: accentColor, border: `1px dashed ${accentColor}` }}>
-                  Preview Mode — submissions are disabled
-                </div>
-              )}
               <button
                 type="submit"
                 className="w-full py-4 text-lg font-semibold transition-colors"
@@ -843,7 +784,6 @@ export default function SurveyPublic() {
                 {submitting ? <Loader2 className="w-5 h-5 animate-spin inline mr-2" /> : null}
                 {submitting ? "Submitting..." : "Submit Survey"}
               </button>
-            </>
           )}
         </form>
       </div>
