@@ -8,7 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { ChevronRight, Briefcase, Trash2 } from 'lucide-react';
+import { ChevronRight, Briefcase, Trash2, ClipboardCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { leadScorecardUrl, leadDisplayName } from '@/lib/leadScorecardLinks';
 import { toast } from 'sonner';
 import LeadSourcePicker from '../common/LeadSourcePicker';
 import EditLogViewer from '../common/EditLogViewer';
@@ -211,6 +213,13 @@ export default function EditLeadDialog({ open, onOpenChange, lead, clients, user
         <div className="border-t pt-4 mt-2 space-y-2">
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</p>
           <div className="grid grid-cols-2 gap-2">
+            {lead && (
+              <Button size="sm" variant="outline" className="text-xs border-orange-200 text-[#ea7924] hover:bg-orange-50" asChild>
+                <Link to={leadScorecardUrl({ leadName: leadDisplayName(lead, clients), leadId: lead.id })}>
+                  <ClipboardCheck className="w-3 h-3 mr-1" /> Open Scorecard
+                </Link>
+              </Button>
+            )}
             {onViewTimeline && (
               <Button size="sm" variant="outline" className="text-xs" onClick={() => { onOpenChange(false); onViewTimeline(lead); }}>
                 View Timeline
