@@ -69,7 +69,7 @@ export default function LeadScorecard() {
 
   const stage = stageId ? getStage(stageId) : null;
   const result = useMemo(
-    () => (stage ? evaluateScorecard(stage, scores, hardStops, { enabled: override, note: overrideNote }, stage2Decision) : null),
+    () => (stage ? evaluateScorecard(stage, scores, hardStops, { enabled: override && canOverride, note: overrideNote }, stage2Decision) : null),
     [stage, scores, hardStops, override, overrideNote, stage2Decision]
   );
   const lowAreas = useMemo(() => (stage ? lowestScoringAreas(stage.id, scores) : []), [stage, scores]);
