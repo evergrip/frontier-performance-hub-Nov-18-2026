@@ -62,9 +62,11 @@ const CompanySettings = lazy(() => import('./pages/CompanySettings'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const DataQuality = lazy(() => import('./pages/DataQuality'));
 const DisqualifiedLeads = lazy(() => import('./pages/DisqualifiedLeads'));
+const DQReasons = lazy(() => import('./pages/DQReasons'));
 const ImportHistoricalData = lazy(() => import('./pages/ImportHistoricalData'));
 const KPIAgentChat = lazy(() => import('./pages/KPIAgentChat'));
 const KPIDashboard = lazy(() => import('./pages/KPIDashboard'));
+const LeadScorecard = lazy(() => import('./pages/LeadScorecard'));
 const KPIDefinitions = lazy(() => import('./pages/KPIDefinitions'));
 const Leads = lazy(() => import('./pages/Leads'));
 const MarketingCampaigns = lazy(() => import('./pages/MarketingCampaigns'));
@@ -101,9 +103,11 @@ export const PAGES = {
     "Dashboard": Dashboard,
     "DataQuality": DataQuality,
     "DisqualifiedLeads": DisqualifiedLeads,
+    "DQReasons": DQReasons,
     "ImportHistoricalData": ImportHistoricalData,
     "KPIAgentChat": KPIAgentChat,
     "KPIDashboard": KPIDashboard,
+    "LeadScorecard": LeadScorecard,
     "KPIDefinitions": KPIDefinitions,
     "Leads": Leads,
     "MarketingCampaigns": MarketingCampaigns,
