@@ -68,7 +68,7 @@ export const PERMISSION_SECTIONS = [
     key: 'company',
     label: 'Company',
     description: 'Resources, Marketing, Surveys',
-    pages: ['CompanyResources', 'MarketingCampaigns', 'Surveys', 'SurveyBuilder', 'SurveyResults'],
+    pages: ['CompanyResources', 'MarketingCampaigns', 'Surveys', 'SurveyBuilder', 'SurveyResults', 'LeadScorecard', 'DQReasons'],
   },
   {
     key: 'process_maps',
