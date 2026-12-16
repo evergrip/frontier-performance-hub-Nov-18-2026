@@ -276,7 +276,10 @@ export default function Leads() {
         <p className="text-lg text-slate-500">Track potential projects from first contact through proposal — drag cards to advance stages</p>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" asChild className="gap-2">
+          <Link to="/LeadScorecard"><ClipboardCheck className="w-4 h-4" /> Open Scorecard</Link>
+        </Button>
         <Button onClick={() => setAddLeadOpen(true)} className="bg-[#ea7924] hover:bg-[#d66a1f] gap-2">
           <Plus className="w-4 h-4" /> Add Lead
         </Button>
