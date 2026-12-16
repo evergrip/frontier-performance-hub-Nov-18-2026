@@ -109,6 +109,29 @@ export default function Surveys() {
         </div>
       </div>
 
+      {/* Lead Qualification Scorecard (sales) — added Dec 2026 */}
+      <Card className="mb-6 border-orange-200 bg-orange-50/40">
+        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-lg bg-[#ea7924] flex items-center justify-center shrink-0">
+              <ClipboardList className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="font-semibold text-slate-800">Lead Qualification Scorecard</p>
+              <p className="text-sm text-slate-500">Score a lead at any of the 4 sales stages in under 2 minutes. Hard stops, outcomes and DQ reasons are recorded automatically.</p>
+            </div>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <Link to={createPageUrl("LeadScorecard")}>
+              <Button className="bg-[#ea7924] hover:bg-[#d66a1f]">Open Scorecard</Button>
+            </Link>
+            <Link to={createPageUrl("DQReasons")}>
+              <Button variant="outline" className="gap-2"><BarChart3 className="w-4 h-4" /> DQ Reasons</Button>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <Input
