@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -12,6 +13,15 @@ import { ArrowLeft, ArrowRight, BarChart3, Check, ClipboardCheck, RotateCcw, Ale
 import {
   AREA_LABELS, STAGES, getStage, evaluateScorecard, lowestScoringAreas, hardStopReason, formatBandRange, MAX_TOTAL,
 } from '@/lib/leadScorecardConfig';
+
+// Who may override a hard-stop DQ. Matches the app's existing model:
+// admins have role === 'admin'; managers are flagged is_department_manager with managed departments
+// (same test as Layout.jsx / KPIDefinitions.jsx).
+export function canOverrideHardStop(u) {
+  if (!u) return false;
+  if (u.role === 'admin') return true;
+  return !!u.is_department_manager && (u.managed_departments?.length || 0) > 0;
+}
 
 const EMPTY_SCORES = [null, null, null, null, null, null, null, null];
 
@@ -32,8 +42,11 @@ export default function LeadScorecard() {
   const startedAt = useRef(Date.now());
   const [step, setStep] = useState('details'); // details | questions | result | saved
   const [stageId, setStageId] = useState(null);
-  const [leadName, setLeadName] = useState('');
-  const [btRef, setBtRef] = useState('');
+  const [searchParams] = useSearchParams();
+  const [leadName, setLeadName] = useState(() => searchParams.get('lead') || '');
+  const [btRef, setBtRef] = useState(() => searchParams.get('bt') || '');
+  const [leadId, setLeadId] = useState(() => searchParams.get('leadId') || '');
+  const prefilled = !!(searchParams.get('lead') || searchParams.get('leadId'));
   const [date, setDate] = useState(todayLocal());
   const [scores, setScores] = useState(EMPTY_SCORES);
   const [index, setIndex] = useState(0);
@@ -48,6 +61,7 @@ export default function LeadScorecard() {
   const [savedRecord, setSavedRecord] = useState(null);
 
   const { data: user } = useQuery({ queryKey: ['leadScorecardUser'], queryFn: () => base44.auth.me() });
+  const canOverride = canOverrideHardStop(user);
   const { data: recent = [] } = useQuery({
     queryKey: ['leadScorecards'],
     queryFn: () => base44.entities.LeadScorecard.list('-created_date', 10),
@@ -72,7 +86,7 @@ export default function LeadScorecard() {
 
   const reset = () => {
     startedAt.current = Date.now();
-    setStep('details'); setStageId(null); setLeadName(''); setBtRef(''); setDate(todayLocal());
+    setStep('details'); setStageId(null); setLeadName(''); setBtRef(''); setLeadId(''); setDate(todayLocal());
     setScores(EMPTY_SCORES); setIndex(0); setHardStops([]); setOverride(false); setOverrideNote('');
     setStage2Decision(null); setReasons([]); setReasonNote(''); setNotes(''); setSavedRecord(null);
   };
@@ -91,7 +105,7 @@ export default function LeadScorecard() {
 
   const toggleReason = (r) => setReasons((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
 
-  const overrideMissingNote = result?.hardStopTriggered && override && !overrideNote.trim();
+  const overrideMissingNote = result?.hardStopTriggered && override && canOverride && !overrideNote.trim();
   const canSave =
     !!stage && !!leadName.trim() && result?.complete &&
     !overrideMissingNote &&
@@ -102,8 +116,17 @@ export default function LeadScorecard() {
     if (!canSave || saving) return;
     setSaving(true);
     try {
+      // Re-check the signed-in user's role at save time; a non-manager can never record an override.
+      const freshUser = await base44.auth.me().catch(() => user);
+      const allowedOverride = canOverrideHardStop(freshUser);
+      if (override && result.hardStopTriggered && !allowedOverride) {
+        setOverride(false); setOverrideNote('');
+        throw new Error('Only managers and admins can record a manager override.');
+      }
+      const overrideApplied = result.overriddenHardStop && allowedOverride;
       const record = {
         lead_name: leadName.trim(),
+        lead_id: leadId || '',
         buildertrend_lead_ref: btRef.trim(),
         salesperson_id: user?.id || '',
         salesperson_name: user?.full_name || user?.email || '',
@@ -122,8 +145,8 @@ export default function LeadScorecard() {
         is_dq: result.isDq,
         dq_reasons: result.isDq ? reasons : [],
         dq_reason_note: result.isDq ? reasonNote.trim() : '',
-        manager_override: result.overriddenHardStop,
-        manager_override_note: result.overriddenHardStop ? overrideNote.trim() : '',
+        manager_override: overrideApplied,
+        manager_override_note: overrideApplied ? overrideNote.trim() : '',
         notes: notes.trim(),
         duration_seconds: Math.round((Date.now() - startedAt.current) / 1000),
         is_test: /^TEST\b/i.test(leadName.trim()),
@@ -176,6 +199,7 @@ export default function LeadScorecard() {
               <div>
                 <label className="text-sm font-medium text-slate-700">Lead / client name *</label>
                 <Input value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="e.g. Smith – garage addition" className="mt-1 h-12 text-base" />
+                {prefilled && <p className="text-xs text-slate-500 mt-1">Prefilled from the Leads page{leadId ? ' (linked to that lead)' : ''}.</p>}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -348,7 +372,10 @@ export default function LeadScorecard() {
                 })}
               </div>
 
-              {result.hardStopTriggered && (
+              {result.hardStopTriggered && !canOverride && (
+                <p className="mt-3 text-xs text-slate-500">A hard stop disqualifies the lead. Only a manager or admin can override it.</p>
+              )}
+              {result.hardStopTriggered && canOverride && (
                 <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2">
                   <label className="flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
                     <Checkbox checked={override} onCheckedChange={(v) => setOverride(!!v)} />
