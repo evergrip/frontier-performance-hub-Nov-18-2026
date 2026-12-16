@@ -111,6 +111,10 @@ export default function DisqualifiedLeads() {
           <h1 className="text-2xl font-bold text-slate-900">Disqualified Leads</h1>
           <p className="text-sm text-slate-500">{allDisqualifiedCount} disqualified leads</p>
         </div>
+        <div className="ml-auto flex gap-2">
+          <Link to="/DQReasons"><Button variant="outline" size="sm">DQ Reasons</Button></Link>
+          <Link to="/LeadScorecard"><Button variant="outline" size="sm">Open Scorecard</Button></Link>
+        </div>
       </div>
 
       <div className="relative">
