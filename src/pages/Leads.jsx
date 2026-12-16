@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Target, Briefcase, ChevronRight, Pencil, Settings2, History, Trash2, Plus } from 'lucide-react';
+import { Target, Briefcase, ChevronRight, Pencil, Settings2, History, Trash2, Plus, ClipboardCheck } from 'lucide-react';
 import LeadAlertConfigDialog from '../components/leads/LeadAlertConfigDialog';
 import LeadAlertLogDialog from '../components/leads/LeadAlertLogDialog';
 import { toast } from 'sonner';
