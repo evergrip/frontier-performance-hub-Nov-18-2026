@@ -75,8 +75,6 @@ export default function Layout({ children, currentPageName }) {
         { name: '3. Client', icon: Users, page: 'Clients', permission: 'pipeline_clients' },
         { name: '4. Pre-Construction', icon: Briefcase, page: 'Sales', permission: 'pipeline_precon' },
         { name: '5. Project', icon: Building2, page: 'Projects', permission: 'pipeline_projects' },
-        { name: 'Lead Scorecard', icon: ClipboardList, page: 'LeadScorecard', permission: 'pipeline_leads' },
-        { name: 'DQ Reasons', icon: Flag, page: 'DQReasons', permission: 'pipeline_leads' },
       ]
     },
     {
