@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import ScorecardLeadPicker from '@/components/leads/ScorecardLeadPicker';
+import { hasPageAccess } from '@/lib/permissions';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
@@ -188,9 +189,11 @@ export default function LeadScorecard() {
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-1">Lead Scorecard</h1>
           <p className="text-base text-slate-500">Qualify or disqualify a lead in under 2 minutes.</p>
         </div>
-        <Link to="/DQReasons">
-          <Button variant="outline" size="sm" className="gap-2"><BarChart3 className="w-4 h-4" /> DQ Reasons</Button>
-        </Link>
+        {hasPageAccess(user, 'DQReasons') && (
+          <Link to="/DQReasons">
+            <Button variant="outline" size="sm" className="gap-2"><BarChart3 className="w-4 h-4" /> DQ Reasons</Button>
+          </Link>
+        )}
       </div>
 
       {step === 'details' && (
@@ -493,7 +496,7 @@ export default function LeadScorecard() {
             )}
             <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
               <Button className="h-11 gap-2 bg-[#ea7924] hover:bg-[#d66a1f]" onClick={reset}><RotateCcw className="w-4 h-4" /> New scorecard</Button>
-              <Link to="/DQReasons"><Button variant="outline" className="h-11 gap-2 w-full"><BarChart3 className="w-4 h-4" /> DQ Reasons report</Button></Link>
+              {hasPageAccess(user, 'DQReasons') && <Link to="/DQReasons"><Button variant="outline" className="h-11 gap-2 w-full"><BarChart3 className="w-4 h-4" /> DQ Reasons report</Button></Link>}
             </div>
           </CardContent>
         </Card>
