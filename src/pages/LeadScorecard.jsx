@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import ScorecardLeadPicker from '@/components/leads/ScorecardLeadPicker';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
@@ -197,9 +198,9 @@ export default function LeadScorecard() {
           <Card>
             <CardContent className="p-4 sm:p-6 space-y-4">
               <div>
-                <label className="text-sm font-medium text-slate-700">Lead / client name *</label>
-                <Input value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="e.g. Smith – garage addition" className="mt-1 h-12 text-base" />
-                {prefilled && <p className="text-xs text-slate-500 mt-1">Prefilled from the Leads page{leadId ? ' (linked to that lead)' : ''}.</p>}
+                <label htmlFor="scorecard-lead-name" className="text-sm font-medium text-slate-700">Lead / client name *</label>
+                <ScorecardLeadPicker value={leadName} user={user} onChange={name => { setLeadName(name); setLeadId(''); }} onSelect={(lead, name) => { setLeadName(name); setLeadId(lead.id); }} />
+                {leadId && <p className="text-xs text-slate-500 mt-1">{prefilled && leadId === searchParams.get('leadId') ? 'Prefilled from the Leads page and linked to that lead.' : 'Linked to the selected lead.'}</p>}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
