@@ -1,0 +1,181 @@
+{
+  "name": "LeadScorecard",
+  "type": "object",
+  "properties": {
+    "lead_name": {
+      "type": "string",
+      "description": "Lead / client name"
+    },
+    "lead_id": {
+      "type": "string",
+      "description": "Optional link to the Lead entity in the Performance Hub"
+    },
+    "buildertrend_lead_ref": {
+      "type": "string",
+      "description": "Optional Buildertrend lead reference (ID, name or link)"
+    },
+    "salesperson_id": {
+      "type": "string",
+      "description": "User ID of the salesperson who completed the scorecard"
+    },
+    "salesperson_name": {
+      "type": "string",
+      "description": "Name of the salesperson"
+    },
+    "salesperson_email": {
+      "type": "string",
+      "description": "Email of the salesperson"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "stage_1",
+        "stage_2",
+        "stage_3",
+        "stage_4"
+      ],
+      "description": "Sales stage scored"
+    },
+    "stage_label": {
+      "type": "string",
+      "description": "Human-readable stage name at time of scoring"
+    },
+    "scorecard_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the scorecard was completed"
+    },
+    "score_1": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "score_2": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "score_3": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "score_4": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "score_5": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "score_6": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "score_7": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "score_8": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "item_scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "number"
+          },
+          "question": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "answer": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Snapshot of each question, score and chosen answer text"
+    },
+    "total_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 16,
+      "description": "Total out of 16"
+    },
+    "score_outcome": {
+      "type": "string",
+      "description": "Outcome key computed from the score thresholds alone"
+    },
+    "outcome": {
+      "type": "string",
+      "description": "Final outcome key after hard stops, overrides and DQ decisions"
+    },
+    "outcome_label": {
+      "type": "string",
+      "description": "Final outcome label shown to users"
+    },
+    "hard_stops": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Hard stops checked"
+    },
+    "hard_stop_triggered": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_dq": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the lead was disqualified by this scorecard"
+    },
+    "dq_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Reasons recorded for a DQ (hard stops and/or lowest-scoring areas)"
+    },
+    "dq_reason_note": {
+      "type": "string",
+      "description": "Optional free-text note about the DQ"
+    },
+    "manager_override": {
+      "type": "boolean",
+      "default": false,
+      "description": "Manager override of a hard-stop DQ"
+    },
+    "manager_override_note": {
+      "type": "string",
+      "description": "Required note explaining a manager override"
+    },
+    "notes": {
+      "type": "string",
+      "description": "General notes"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "description": "Seconds taken to complete the scorecard"
+    },
+    "is_test": {
+      "type": "boolean",
+      "default": false,
+      "description": "Test record flag"
+    }
+  },
+  "required": [
+    "lead_name",
+    "stage"
+  ]
+}
