@@ -21,7 +21,7 @@ export const PERMISSION_SECTIONS = [
     key: 'pipeline_leads',
     label: 'Pipeline — Leads',
     description: 'View and manage leads',
-    pages: ['Leads', 'UncontactedLeads', 'LeadScorecard', 'DQReasons'],
+    pages: ['Leads', 'UncontactedLeads', 'DQReasons'],
     group: 'Pipeline',
   },
   {
@@ -68,7 +68,7 @@ export const PERMISSION_SECTIONS = [
     key: 'company',
     label: 'Company',
     description: 'Resources, Marketing, Surveys',
-    pages: ['CompanyResources', 'MarketingCampaigns', 'Surveys', 'SurveyBuilder', 'SurveyResults', 'LeadScorecard', 'DQReasons'],
+    pages: ['CompanyResources', 'MarketingCampaigns', 'Surveys', 'SurveyBuilder', 'SurveyResults', 'DQReasons'],
   },
   {
     key: 'process_maps',
@@ -99,7 +99,7 @@ export const PERMISSION_SECTIONS = [
 // Pages every user can always access (no permission needed)
 export const ALWAYS_ACCESSIBLE_PAGES = [
   'Dashboard', 'Commissions', 'MyAlerts', 'MyProfitShare', 'MyKPIs',
-  'SurveyPublic', 'FeasibilityBuilder',
+  'SurveyPublic', 'FeasibilityBuilder', 'LeadScorecard',
 ];
 
 /**

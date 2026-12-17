@@ -145,6 +145,7 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   const userNavigation = [
+    { name: 'Lead Scorecard', icon: ClipboardList, page: 'LeadScorecard' },
     { name: 'My Commissions', icon: DollarSign, page: 'Commissions' },
     { name: 'My Alerts', icon: Bell, page: 'MyAlerts' },
     { name: 'My Profit Share', icon: PieChart, page: 'MyProfitShare' },
